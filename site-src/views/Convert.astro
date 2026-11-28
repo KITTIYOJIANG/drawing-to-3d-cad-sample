@@ -36,7 +36,7 @@ const home = zh ? '/' : '/en/';
 <header><img src="/assets/logo-mark.png" alt="" /><strong>{zh ? '图纸转三维 CAD' : 'Drawing to 3D CAD'}</strong><a href={home}>{zh ? '返回网站' : 'Back to site'}</a></header>
 <main>
   <h1>{zh ? '上传图纸，生成候选 CAD' : 'Upload a drawing, create candidate CAD'}</h1>
-  <p class="lead">{zh ? '本地体验支持单页矢量 PDF/DXF，读取明确的中英文尺寸标注，生成可在 SolidWorks 等 CAD 软件中打开的 STEP 实体及 STL 网格。目前支持矩形板、顶点完整标注的多边形板、块体、L 型支架及通孔；矩形板还支持直线长圆槽、矩形槽、圆弧槽（贯穿或盲槽）和矩形盲腔。' : 'This local demo reads explicit Chinese or English dimensions from one-page vector PDF/DXF drawings and generates STEP solids and STL meshes. It supports rectangular plates, polygonal plates with every vertex dimensioned, blocks, L brackets and through holes. Rectangular plates also support straight obround, rectangular and arc slots (through or blind), plus a rectangular blind pocket.'}</p>
+  <p class="lead">{zh ? '本地体验支持单页矢量 PDF/DXF，读取明确的中英文尺寸标注，生成可在 SolidWorks 等 CAD 软件中打开的 STEP 实体及 STL 网格。目前支持矩形板、顶点完整标注的多边形板、块体、L 型支架及通孔；矩形板还支持直线长圆槽、矩形槽、圆弧槽、单个多边形轮廓切除（贯穿或盲槽）和矩形盲腔。' : 'This local demo reads explicit Chinese or English dimensions from one-page vector PDF/DXF drawings and generates STEP solids and STL meshes. It supports rectangular plates, polygonal plates with every vertex dimensioned, blocks, L brackets and through holes. Rectangular plates also support straight obround, rectangular and arc slots, one polygonal cut (through or blind), plus a rectangular blind pocket.'}</p>
   <p class="notice" id="service-notice">{zh ? '当前为本地体验：模拟结算，不收真实费用。模型依据标注生成，原图几何与视图仍需工程复核。' : 'Local demo only: mock checkout, no real charges. Models are derived from labels; source views still need engineering review.'}</p>
   <div class="steps"><span>01 {zh ? '上传' : 'Upload'}</span><span>02 {zh ? '解析标注' : 'Read dimensions'}</span><span>03 {zh ? '确认候选特征' : 'Confirm features'}</span><span>04 {zh ? '后台建模' : 'Build CAD'}</span><span>05 {zh ? '预览与下载' : 'Preview and download'}</span></div>
   <div class="grid">
@@ -99,6 +99,11 @@ const home = zh ? '/' : '/en/';
       }
     }
     if(spec.pocket)entries.push(feature(`矩形盲腔：${spec.pocket.size.join(' × ')} mm，中心 (${spec.pocket.center.join(', ')})，深 ${spec.pocket.depth} mm，底面 Z=${spec.pocket.floor_z} mm`,`Blind rectangular pocket: ${spec.pocket.size.join(' × ')} mm, center (${spec.pocket.center.join(', ')}), depth ${spec.pocket.depth} mm, floor Z=${spec.pocket.floor_z} mm`));
+    if(spec.cut){
+      const depth=spec.cut.depth==null?feature('贯穿','through all'):feature(`盲腔，深 ${spec.cut.depth} mm`,`blind, depth ${spec.cut.depth} mm`);
+      const vertices=spec.cut.vertices.map((p:number[])=>`(${p.join(', ')})`).join(' → ');
+      entries.push(feature(`多边形轮廓切除：${vertices} mm，${depth}`,`Polygonal cut: ${vertices} mm, ${depth}`));
+    }
     $('spec-list').replaceChildren(...entries.map(value=>{const li=document.createElement('li');li.textContent=value;return li}));
     $('spec-card').style.display='block';
   }
