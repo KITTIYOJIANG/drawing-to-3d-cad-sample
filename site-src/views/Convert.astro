@@ -36,7 +36,7 @@ const home = zh ? '/' : '/en/';
 <header><img src="/assets/logo-mark.png" alt="" /><strong>{zh ? '图纸转三维 CAD' : 'Drawing to 3D CAD'}</strong><a href={home}>{zh ? '返回网站' : 'Back to site'}</a></header>
 <main>
   <h1>{zh ? '上传图纸，生成候选 CAD' : 'Upload a drawing, create candidate CAD'}</h1>
-  <p class="lead">{zh ? '本地体验支持单页矢量 PDF/DXF，读取明确的中英文尺寸标注，生成可在 SolidWorks 等 CAD 软件中打开的 STEP 实体及 STL 网格。目前支持板、块、L 型支架及通孔；板件支持任意角度直线长圆槽、矩形槽、圆弧槽（贯穿或盲槽）和矩形盲腔。' : 'This local demo reads explicit Chinese or English dimensions from one-page vector PDF/DXF drawings and generates STEP solids and STL meshes. It supports plates, blocks, L brackets and through holes; plates also support angled straight obround, rectangular and arc slots (through or blind), plus a rectangular blind pocket.'}</p>
+  <p class="lead">{zh ? '本地体验支持单页矢量 PDF/DXF，读取明确的中英文尺寸标注，生成可在 SolidWorks 等 CAD 软件中打开的 STEP 实体及 STL 网格。目前支持矩形板、顶点完整标注的多边形板、块体、L 型支架及通孔；矩形板还支持直线长圆槽、矩形槽、圆弧槽（贯穿或盲槽）和矩形盲腔。' : 'This local demo reads explicit Chinese or English dimensions from one-page vector PDF/DXF drawings and generates STEP solids and STL meshes. It supports rectangular plates, polygonal plates with every vertex dimensioned, blocks, L brackets and through holes. Rectangular plates also support straight obround, rectangular and arc slots (through or blind), plus a rectangular blind pocket.'}</p>
   <p class="notice" id="service-notice">{zh ? '当前为本地体验：模拟结算，不收真实费用。模型依据标注生成，原图几何与视图仍需工程复核。' : 'Local demo only: mock checkout, no real charges. Models are derived from labels; source views still need engineering review.'}</p>
   <div class="steps"><span>01 {zh ? '上传' : 'Upload'}</span><span>02 {zh ? '解析标注' : 'Read dimensions'}</span><span>03 {zh ? '确认候选特征' : 'Confirm features'}</span><span>04 {zh ? '后台建模' : 'Build CAD'}</span><span>05 {zh ? '预览与下载' : 'Preview and download'}</span></div>
   <div class="grid">
@@ -83,8 +83,10 @@ const home = zh ? '/' : '/en/';
   function reset(){payload=null;quote=null;$('spec-card').style.display='none';$('confirm').setAttribute('disabled','');($('confirm') as HTMLInputElement).checked=false;($('convert') as HTMLButtonElement).disabled=true;say('price','—')}
   $('drawing').addEventListener('change',reset);$('email').addEventListener('input',reset);
   function showSpec(spec:any){
-    const familyName:Record<string,string>={plate:'平板',block:'块体',bracket:'L 型支架'};
-    const entries=[feature(`零件类型：${familyName[spec.family]??spec.family}`,`Family: ${spec.family}`),feature(`外形：${spec.length} × ${spec.width} × ${spec.family==='plate'?spec.thickness:spec.height} mm`,`Envelope: ${spec.length} × ${spec.width} × ${spec.family==='plate'?spec.thickness:spec.height} mm`)];
+    const familyName:Record<string,string>={plate:'矩形板',profile_plate:'多边形板',block:'块体',bracket:'L 型支架'};
+    const z=['plate','profile_plate'].includes(spec.family)?spec.thickness:spec.height;
+    const entries=[feature(`零件类型：${familyName[spec.family]??spec.family}`,`Family: ${spec.family}`),feature(`外包尺寸：${spec.length} × ${spec.width} × ${z} mm`,`Envelope: ${spec.length} × ${spec.width} × ${z} mm`)];
+    if(spec.profile_vertices)entries.push(feature(`外轮廓顶点：${spec.profile_vertices.map((p:number[])=>`(${p.join(', ')})`).join(' → ')} mm`,`Outer profile vertices: ${spec.profile_vertices.map((p:number[])=>`(${p.join(', ')})`).join(' → ')} mm`));
     if(spec.family==='bracket')entries.push(feature(`支架板厚：${spec.thickness} mm`,`Bracket wall thickness: ${spec.thickness} mm`));
     for(const [x,y,d] of spec.holes)entries.push(feature(`贯穿孔：Ø${d} mm，中心 (${x}, ${y}) mm`,`Through hole: Ø${d} mm at (${x}, ${y}) mm`));
     if(spec.slot){
