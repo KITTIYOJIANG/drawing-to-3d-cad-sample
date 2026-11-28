@@ -1,0 +1,166 @@
+---
+const { locale } = Astro.props as { locale: 'zh' | 'en' };
+const zh = locale === 'zh';
+const home = zh ? '/' : '/en/';
+---
+<!doctype html>
+<html lang={zh ? 'zh-CN' : 'en'}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{zh ? '图纸转三维 CAD | 本地转换体验' : 'Drawing to 3D CAD | Local converter demo'}</title>
+  <meta name="description" content={zh ? '将尺寸明确的矢量工程图转换为候选 STEP 和 STL 模型。' : 'Convert explicitly dimensioned vector engineering drawings to candidate STEP and STL models.'} />
+  <link rel="icon" href="/assets/logo-mark.png" type="image/png" />
+  <style>
+    :root{font-family:Inter,"Noto Sans SC","Microsoft YaHei",sans-serif;color:#112a45;background:#f5f9fc}
+    *{box-sizing:border-box}body{margin:0}a{color:#1e6ba3}
+    header{background:#fff;border-bottom:1px solid #dce7f0;padding:16px max(24px,calc((100vw - 1100px)/2));display:flex;align-items:center;gap:12px}
+    header img{width:38px;height:38px}header strong{font-size:18px}header a{margin-left:auto;text-decoration:none}
+    main{max-width:1100px;margin:42px auto;padding:0 24px 80px}h1{font-size:clamp(30px,4vw,48px);margin:0 0 12px}
+    .lead{color:#53708a;line-height:1.7;max-width:860px}.notice{background:#eaf4fb;border-left:4px solid #2780b7;padding:14px 18px;border-radius:8px;line-height:1.55}
+    .steps{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0;color:#49708e;font-size:13px}.steps span{background:#e7f1f7;padding:7px 10px;border-radius:20px}
+    .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;margin-top:26px}.panel{background:#fff;border:1px solid #d8e6f0;border-radius:18px;padding:24px;box-shadow:0 8px 24px #113d6410}
+    h2{margin:0 0 18px;font-size:21px}.field{display:block;margin:18px 0;color:#344f67;font-weight:600}
+    .field input{display:block;margin-top:8px;width:100%;padding:12px;border:1px solid #bdd2e1;border-radius:9px;background:#fff;font:inherit}.field input[type=file]{font-size:14px}
+    button{border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#1d6ea7;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e6f2fa;color:#12527e}
+    .muted{color:#668099;font-size:14px;line-height:1.6}.status{white-space:pre-wrap;line-height:1.6;background:#f4f8fb;border-radius:10px;padding:14px;min-height:55px}
+    .price{font-size:25px;font-weight:800;margin:18px 0}.confirm{display:block;margin:16px 0;line-height:1.5}
+    .spec-card{display:none;border:1px solid #cfe1ec;border-radius:12px;padding:17px;background:#f8fbfd;margin:14px 0}.spec-card h3{margin:0 0 10px;font-size:17px}.spec-card ul{padding-left:20px;margin:0;line-height:1.85}.warning{color:#855524;background:#fff7e8;border-left:3px solid #e7a84b;border-radius:6px;padding:10px 12px;line-height:1.55;font-size:14px}
+    .progress-panel{display:none;margin:18px 0;padding:16px;border:1px solid #cde0ee;border-radius:12px;background:#f8fbff}.progress-heading{display:flex;justify-content:space-between;gap:12px;font-weight:700}.progress-track{height:12px;background:#dfeaf3;border-radius:20px;overflow:hidden;margin:12px 0}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#2474b2,#38abd1);transition:width .3s ease}.progress-meta{font-size:14px;color:#58748b}
+    #viewer{display:none;width:100%;height:370px;border:1px solid #d8e6f0;border-radius:12px;background:#eef5fa;overflow:hidden}#preview{display:none;width:100%;max-height:360px;object-fit:contain;border:1px solid #d8e6f0;border-radius:12px;background:#fff}
+    #download{display:none;padding:12px 18px;border-radius:9px;background:#103e63;color:#fff;text-decoration:none;font-weight:700}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}main{margin-top:28px}.panel{padding:18px}}
+  </style>
+</head>
+<body data-locale={locale}>
+<header><img src="/assets/logo-mark.png" alt="" /><strong>{zh ? '图纸转三维 CAD' : 'Drawing to 3D CAD'}</strong><a href={home}>{zh ? '返回网站' : 'Back to site'}</a></header>
+<main>
+  <h1>{zh ? '上传图纸，生成候选 CAD' : 'Upload a drawing, create candidate CAD'}</h1>
+  <p class="lead">{zh ? '本地体验支持单页矢量 PDF/DXF，读取明确的中英文尺寸标注，生成可在 SolidWorks 等 CAD 软件中打开的 STEP 实体及 STL 网格。目前支持板、块、L 型支架及通孔；板件支持任意角度直线长圆槽、矩形槽、圆弧槽（贯穿或盲槽）和矩形盲腔。' : 'This local demo reads explicit Chinese or English dimensions from one-page vector PDF/DXF drawings and generates STEP solids and STL meshes. It supports plates, blocks, L brackets and through holes; plates also support angled straight obround, rectangular and arc slots (through or blind), plus a rectangular blind pocket.'}</p>
+  <p class="notice" id="service-notice">{zh ? '当前为本地体验：模拟结算，不收真实费用。模型依据标注生成，原图几何与视图仍需工程复核。' : 'Local demo only: mock checkout, no real charges. Models are derived from labels; source views still need engineering review.'}</p>
+  <div class="steps"><span>01 {zh ? '上传' : 'Upload'}</span><span>02 {zh ? '解析标注' : 'Read dimensions'}</span><span>03 {zh ? '确认候选特征' : 'Confirm features'}</span><span>04 {zh ? '后台建模' : 'Build CAD'}</span><span>05 {zh ? '预览与下载' : 'Preview and download'}</span></div>
+  <div class="grid">
+    <section class="panel">
+      <h2>{zh ? '提交图纸' : 'Submit drawing'}</h2>
+      <label class="field">{zh ? 'PDF / DXF 图纸（最大 2 MB）' : 'PDF / DXF drawing (up to 2 MB)'}<input id="drawing" type="file" accept=".pdf,.dxf,application/pdf" /></label>
+      <label class="field">{zh ? '联系邮箱（体验身份，尚未验证）' : 'Contact email (unverified demo identity)'}<input id="email" type="email" autocomplete="email" placeholder="name@example.com" /></label>
+      <button id="validate" class="secondary" type="button">{zh ? '检查图纸标注' : 'Check drawing labels'}</button>
+      <p class="status" id="validation-status" role="status">{zh ? '请选择尺寸明确的矢量图纸。检查后会列出识别出的尺寸和特征。' : 'Choose a clearly dimensioned vector drawing. The extracted dimensions and features will appear here.'}</p>
+      <div class="spec-card" id="spec-card"><h3>{zh ? '识别到的建模内容' : 'Recognized model features'}</h3><ul id="spec-list"></ul><p class="warning">{zh ? '已核对可识别的顶视图轮廓与特征；侧视图、尺寸线及其他未支持几何仍需工程复核。' : 'Recognized top-view geometry is cross-checked; side views, dimension lines and other geometry still need engineering review.'}</p></div>
+      <label class="confirm"><input id="confirm" type="checkbox" disabled /> {zh ? '我已核对上面的尺寸、槽、盲腔与原图一致，理解下载结果仍需工程复核。' : 'I checked the dimensions and features against the source drawing and understand that engineering review is still needed.'}</label>
+      <p class="price" id="price">—</p><button id="convert" type="button" disabled>{zh ? '生成 3D 模型' : 'Generate 3D model'}</button>
+      <p class="muted">{zh ? '每个邮箱模拟 2 次免费成功转换；之后显示 ¥49 模拟价格。没有真实支付，也没有验证邮箱所有权。' : 'Two mock free successes per email; then a mock ¥49 price. No real payment or email ownership verification.'}</p>
+    </section>
+    <section class="panel">
+      <h2>{zh ? '任务与结果' : 'Job and result'}</h2>
+      <p class="status" id="job-status" role="status">{zh ? '等待提交。' : 'Waiting for submission.'}</p>
+      <div class="progress-panel" id="progress-panel" aria-live="polite"><div class="progress-heading"><span id="progress-stage"></span><span id="progress-percent">0%</span></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-meta" id="progress-eta"></div></div>
+      <div id="viewer" aria-label={zh ? '可旋转的 3D 模型预览' : 'Rotatable 3D model preview'}></div>
+      <img id="preview" alt={zh ? '生成模型的等轴测线框预览' : 'Isometric wireframe preview of generated model'} />
+      <p class="muted" id="viewer-help" style="display:none">{zh ? '拖动可旋转；滚轮可缩放。预览为 STL 网格，下载包内的 STEP 为 CAD 实体。' : 'Drag to rotate; scroll to zoom. The preview uses the STL mesh; the download includes a STEP CAD solid.'}</p>
+      <p><a id="download" download="cad-result.zip">{zh ? '下载 STEP / STL / 核对记录' : 'Download STEP / STL / checks'}</a></p>
+      <p class="muted">{zh ? '缺失或冲突尺寸、无法识别的特征会在建模前停止，不扣免费次数。进度显示真实完成阶段；剩余时间只是动态估计。' : 'Missing or conflicting dimensions and unrecognized features stop before modeling without using a free attempt. Progress shows completed stages; remaining time is an estimate.'}</p>
+    </section>
+  </div>
+</main>
+<script>
+  import * as THREE from 'three';
+  import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  const zh=document.body.dataset.locale==='zh';
+  const api=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8765':'';
+  const $=(id:string)=>document.getElementById(id) as HTMLElement;
+  const say=(id:string,value:string)=>{$(id).textContent=value};
+  let payload:any=null, quote:any=null;
+  const feature=(cn:string,en:string)=>zh?cn:en;
+  const errorText=(error:any)=>zh?(error?.reason_zh||error?.error_zh||'服务暂时不可用，请稍后重试。'):(error?.reason||error?.error||error?.message||'Service unavailable');
+  async function request(path:string,body?:any){
+    const response=await fetch(api+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
+    const data=await response.json();if(!response.ok)throw data;return data;
+  }
+  async function encoded(file:File){return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)})}
+  function reset(){payload=null;quote=null;$('spec-card').style.display='none';$('confirm').setAttribute('disabled','');($('confirm') as HTMLInputElement).checked=false;($('convert') as HTMLButtonElement).disabled=true;say('price','—')}
+  $('drawing').addEventListener('change',reset);$('email').addEventListener('input',reset);
+  function showSpec(spec:any){
+    const familyName:Record<string,string>={plate:'平板',block:'块体',bracket:'L 型支架'};
+    const entries=[feature(`零件类型：${familyName[spec.family]??spec.family}`,`Family: ${spec.family}`),feature(`外形：${spec.length} × ${spec.width} × ${spec.family==='plate'?spec.thickness:spec.height} mm`,`Envelope: ${spec.length} × ${spec.width} × ${spec.family==='plate'?spec.thickness:spec.height} mm`)];
+    if(spec.family==='bracket')entries.push(feature(`支架板厚：${spec.thickness} mm`,`Bracket wall thickness: ${spec.thickness} mm`));
+    for(const [x,y,d] of spec.holes)entries.push(feature(`贯穿孔：Ø${d} mm，中心 (${x}, ${y}) mm`,`Through hole: Ø${d} mm at (${x}, ${y}) mm`));
+    if(spec.slot){
+      const depth=spec.slot.depth==null?feature('贯穿','through all'):feature(`盲槽，深 ${spec.slot.depth} mm`,`blind, depth ${spec.slot.depth} mm`);
+      if(spec.slot.type.startsWith('arc')){
+        entries.push(feature(`圆弧槽：圆心 (${spec.slot.arc_center.join(', ')}) mm，中心线半径 ${spec.slot.centerline_radius} mm，槽宽 ${spec.slot.width} mm，起始角 ${spec.slot.start_angle_deg}°，扫掠角 ${spec.slot.sweep_angle_deg}°，${depth}`,`Arc slot: center (${spec.slot.arc_center.join(', ')}) mm, centerline radius ${spec.slot.centerline_radius} mm, width ${spec.slot.width} mm, start angle ${spec.slot.start_angle_deg}°, sweep ${spec.slot.sweep_angle_deg}°, ${depth}`));
+      }else{
+        const shape=spec.slot.type.startsWith('obround')?feature('直线长圆槽','Straight obround slot'):feature('矩形槽','Rectangular slot');
+        entries.push(feature(`${shape}：${spec.slot.length} × ${spec.slot.width} mm，中心 (${spec.slot.center.join(', ')})，角度 ${spec.slot.angle_deg}°，${depth}`,`${shape}: ${spec.slot.length} × ${spec.slot.width} mm, center (${spec.slot.center.join(', ')}), angle ${spec.slot.angle_deg}°, ${depth}`));
+      }
+    }
+    if(spec.pocket)entries.push(feature(`矩形盲腔：${spec.pocket.size.join(' × ')} mm，中心 (${spec.pocket.center.join(', ')})，深 ${spec.pocket.depth} mm，底面 Z=${spec.pocket.floor_z} mm`,`Blind rectangular pocket: ${spec.pocket.size.join(' × ')} mm, center (${spec.pocket.center.join(', ')}), depth ${spec.pocket.depth} mm, floor Z=${spec.pocket.floor_z} mm`));
+    $('spec-list').replaceChildren(...entries.map(value=>{const li=document.createElement('li');li.textContent=value;return li}));
+    $('spec-card').style.display='block';
+  }
+  const stages:Record<string,[string,string]>={queued:['排队中','Queued'],starting_worker:['启动建模程序','Starting CAD worker'],reading_dimensions:['读取尺寸与特征','Reading dimensions and features'],building_base:['生成基础实体','Building base solid'],cutting_features:['切削孔、槽与盲腔','Cutting holes, slot and pocket'],exporting_step_stl:['导出 STEP 和 STL','Exporting STEP and STL'],validating_export:['重新导入并检查实体','Re-importing and checking solid'],packaging_result:['整理下载文件','Packaging files'],complete:['建模完成','Model complete'],stopped:['任务已停止','Job stopped']};
+  function showProgress(status:any){
+    const progress=status.progress??{percent:0,stage:'queued'};
+    const pct=Math.max(0,Math.min(100,Number(progress.percent)||0));
+    $('progress-panel').style.display='block';say('progress-stage',feature(...(stages[progress.stage]??[progress.stage,progress.stage])));say('progress-percent',`${pct}%`);
+    $('progress-fill').style.width=`${pct}%`;$('progress-track').setAttribute('aria-valuenow',String(pct));
+    say('progress-eta',status.status==='queued'?feature('等待工作进程，暂无法估时','Waiting for worker; ETA pending'):status.status==='processing'?feature(`预计剩余约 ${status.estimated_remaining_seconds??'—'} 秒（动态估算）`,`About ${status.estimated_remaining_seconds??'—'} s remaining (estimate)`):status.status==='verified'?feature('已完成','Complete'):feature('处理已停止','Processing stopped'));
+  }
+  async function showModel(url:string){
+    const response=await fetch(url);if(!response.ok)throw new Error('STL unavailable');
+    const geometry=new STLLoader().parse(await response.arrayBuffer());
+    geometry.computeBoundingBox();const box=geometry.boundingBox!;const center=new THREE.Vector3();box.getCenter(center);geometry.translate(-center.x,-center.y,-center.z);
+    const width=box.max.x-box.min.x,height=box.max.y-box.min.y,depth=box.max.z-box.min.z;const span=Math.max(width,height,depth);
+    const container=$('viewer');container.style.display='block';container.replaceChildren();
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0xf0f6fb);
+    const aspect=Math.max(1,container.clientWidth)/370;const size=span*0.8;
+    const camera=new THREE.OrthographicCamera(-size*aspect,size*aspect,size,-size,0.1,span*15);
+    camera.up.set(0,0,1);camera.position.set(span*1.2,-span*1.4,span*1.1);camera.lookAt(0,0,0);
+    const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(container.clientWidth,370);container.appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8195ac,2.4));const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(2,-3,5);scene.add(key);
+    const model=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x438dbb,metalness:0.12,roughness:0.42,side:THREE.DoubleSide}));scene.add(model);
+    const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minZoom=.5;controls.maxZoom=8;
+    const resize=new ResizeObserver(()=>{const next=Math.max(1,container.clientWidth)/370;camera.left=-size*next;camera.right=size*next;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,370)});resize.observe(container);
+    renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});$('viewer-help').style.display='block';
+  }
+  if(!api){say('service-notice',feature('处理服务尚未部署；此页面仅展示流程，不能接收图纸或收费。','Processing service is not deployed; this page is a flow preview and cannot accept files or charge.'));($('validate') as HTMLButtonElement).disabled=true}
+  $('validate').addEventListener('click',async()=>{
+    reset();const file=($('drawing') as HTMLInputElement).files?.[0];const emailInput=$('email') as HTMLInputElement;const email=emailInput.value.trim();
+    if(!file||!email||!emailInput.validity.valid){say('validation-status',feature('请先选择图纸并填写有效邮箱。','Choose a drawing and enter a valid email.'));return}
+    if(file.size>2_000_000){say('validation-status',feature('文件超过 2 MB。','File exceeds 2 MB.'));return}
+    say('validation-status',feature('正在读取图纸尺寸标注…','Reading drawing dimensions…'));
+    try{const candidate={filename:file.name,data_base64:await encoded(file),email};const result=await request('/api/validate',candidate);quote=await request('/api/quote?email='+encodeURIComponent(email));payload=candidate;
+      showSpec(result.spec);say('validation-status',feature('已识别以下建模特征。请逐项对照原图，确认后再生成。','The features below were recognized. Compare each with the source drawing before generating.'));
+      say('price',quote.free_remaining>0?feature(`免费次数剩余 ${quote.free_remaining}`,`${quote.free_remaining} free uses left`):feature(`模拟价格 ¥${quote.mock_price_cny}`,`Mock price ¥${quote.mock_price_cny}`));
+      ($('confirm') as HTMLInputElement).disabled=false;
+    }catch(e:any){reset();say('validation-status',feature('需要人工确认：','Needs review: ')+errorText(e))}
+  });
+  $('confirm').addEventListener('change',()=>{($('convert') as HTMLButtonElement).disabled=!(payload&&($('confirm') as HTMLInputElement).checked)});
+  $('convert').addEventListener('click',async()=>{
+    if(!payload||!quote)return;const mockPaid=quote.free_remaining===0;
+    if(mockPaid&&!window.confirm(feature('模拟结算 ¥49：不会发生真实支付。继续？','Mock checkout ¥49: no real payment. Continue?')))return;
+    ($('convert') as HTMLButtonElement).disabled=true;$('viewer').style.display='none';$('preview').style.display='none';$('download').style.display='none';
+    say('job-status',feature('任务已提交，准备建模。','Job submitted; preparing model.'));showProgress({status:'queued',progress:{percent:0,stage:'queued'}});
+    try{const job=await request('/api/jobs',{...payload,mock_checkout:mockPaid});const base=`/api/jobs/${job.job_id}?token=${encodeURIComponent(job.token)}`;
+      let finished=false;
+      for(let attempt=0;attempt<240;attempt++){
+        const status=await request(base);showProgress(status);
+        if(status.status==='verified'){
+          const prefix=`${api}/api/jobs/${job.job_id}`;const token=`?token=${encodeURIComponent(job.token)}`;
+          $('preview').setAttribute('src',`${prefix}/preview${token}`);$('download').setAttribute('href',`${prefix}/download${token}`);$('download').style.display='inline-block';
+          say('job-status',feature('候选模型已生成；STEP 通过实体、尺寸、体积和孔位检查，已核对可识别顶视图。其他视图仍需工程复核。','Candidate model generated; STEP passed solid, envelope, volume and hole checks, and recognized top-view vectors were cross-checked. Other views still need engineering review.'));
+          try{await showModel(`${prefix}/model.stl${token}`)}catch{ $('preview').style.display='block';say('viewer-help',feature('交互预览不可用，显示线框图。','Interactive preview unavailable; showing wireframe.'));$('viewer-help').style.display='block'}
+          finished=true;break;
+        }
+        if(['failed','expired'].includes(status.status)){say('job-status',feature('任务停止：','Job stopped: ')+errorText(status));finished=true;break}
+        await new Promise(resolve=>setTimeout(resolve,350));
+      }
+      if(!finished)say('job-status',feature('等待超时，请稍后刷新任务状态。','Wait timed out; check the job later.'));
+    }catch(e:any){say('job-status',feature('任务未完成：','Job not completed: ')+errorText(e))}
+    ($('convert') as HTMLButtonElement).disabled=false;
+  });
+</script>
+</body>
+</html>
