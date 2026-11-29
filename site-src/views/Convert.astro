@@ -26,6 +26,7 @@ const home = zh ? '/' : '/en/';
     .muted{color:#668099;font-size:14px;line-height:1.6}.status{white-space:pre-wrap;line-height:1.6;background:#f4f8fb;border-radius:10px;padding:14px;min-height:55px}
     .price{font-size:25px;font-weight:800;margin:18px 0}.confirm{display:block;margin:16px 0;line-height:1.5}
     .spec-card{display:none;border:1px solid #cfe1ec;border-radius:12px;padding:17px;background:#f8fbfd;margin:14px 0}.spec-card h3{margin:0 0 10px;font-size:17px}.spec-card ul{padding-left:20px;margin:0;line-height:1.85}.warning{color:#855524;background:#fff7e8;border-left:3px solid #e7a84b;border-radius:6px;padding:10px 12px;line-height:1.55;font-size:14px}
+    .paste-zone{border:2px dashed #9dc6dc;border-radius:12px;padding:16px;margin:14px 0;background:#f6fbfe;color:#315c77;line-height:1.55;cursor:pointer}.paste-zone:focus{outline:3px solid #65b6dd;outline-offset:2px}.paste-zone.dragging{background:#e5f5fc;border-color:#1d6ea7}.input-preview{display:none;max-width:100%;max-height:260px;object-fit:contain;margin:8px 0 14px;border:1px solid #d8e6f0;border-radius:9px}.review-card{display:none;background:#fff8ec;border:1px solid #edc991;border-radius:12px;padding:16px;margin:14px 0}.review-card h3{margin:0 0 8px}.review-card ul{padding-left:20px;line-height:1.7}
     .progress-panel{display:none;margin:18px 0;padding:16px;border:1px solid #cde0ee;border-radius:12px;background:#f8fbff}.progress-heading{display:flex;justify-content:space-between;gap:12px;font-weight:700}.progress-track{height:12px;background:#dfeaf3;border-radius:20px;overflow:hidden;margin:12px 0}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#2474b2,#38abd1);transition:width .3s ease}.progress-meta{font-size:14px;color:#58748b}
     #viewer{display:none;width:100%;height:370px;border:1px solid #d8e6f0;border-radius:12px;background:#eef5fa;overflow:hidden}#preview{display:none;width:100%;max-height:360px;object-fit:contain;border:1px solid #d8e6f0;border-radius:12px;background:#fff}
     #download{display:none;padding:12px 18px;border-radius:9px;background:#103e63;color:#fff;text-decoration:none;font-weight:700}
@@ -36,16 +37,20 @@ const home = zh ? '/' : '/en/';
 <header><img src="/assets/logo-mark.png" alt="" /><strong>{zh ? '图纸转三维 CAD' : 'Drawing to 3D CAD'}</strong><a href={home}>{zh ? '返回网站' : 'Back to site'}</a></header>
 <main>
   <h1>{zh ? '上传图纸，生成候选 CAD' : 'Upload a drawing, create candidate CAD'}</h1>
-  <p class="lead">{zh ? '本地体验支持单页矢量 PDF/DXF，读取明确的中英文尺寸标注，生成可在 SolidWorks 等 CAD 软件中打开的 STEP 实体及 STL 网格。目前支持矩形板、顶点完整标注的多边形板、块体、L 型支架及通孔；矩形板还支持直线长圆槽、矩形槽、圆弧槽、单个多边形轮廓切除（贯穿或盲槽）和矩形盲腔。' : 'This local demo reads explicit Chinese or English dimensions from one-page vector PDF/DXF drawings and generates STEP solids and STL meshes. It supports rectangular plates, polygonal plates with every vertex dimensioned, blocks, L brackets and through holes. Rectangular plates also support straight obround, rectangular and arc slots, one polygonal cut (through or blind), plus a rectangular blind pocket.'}</p>
+  <p class="lead">{zh ? '可上传单页矢量 PDF/DXF，也可粘贴工程图截图。尺寸明确的矢量图可生成候选 STEP/STL；截图会先进入图片检查，无法核实尺寸和视图关系时需要人工确认。' : 'Upload a one-page vector PDF/DXF or paste an engineering drawing screenshot. Explicitly dimensioned vector drawings can produce candidate STEP/STL; screenshots first enter review when dimensions or view relationships cannot be verified.'}</p>
   <p class="notice" id="service-notice">{zh ? '当前为本地体验：模拟结算，不收真实费用。模型依据标注生成，原图几何与视图仍需工程复核。' : 'Local demo only: mock checkout, no real charges. Models are derived from labels; source views still need engineering review.'}</p>
   <div class="steps"><span>01 {zh ? '上传' : 'Upload'}</span><span>02 {zh ? '解析标注' : 'Read dimensions'}</span><span>03 {zh ? '确认候选特征' : 'Confirm features'}</span><span>04 {zh ? '后台建模' : 'Build CAD'}</span><span>05 {zh ? '预览与下载' : 'Preview and download'}</span></div>
   <div class="grid">
     <section class="panel">
       <h2>{zh ? '提交图纸' : 'Submit drawing'}</h2>
-      <label class="field">{zh ? 'PDF / DXF 图纸（最大 2 MB）' : 'PDF / DXF drawing (up to 2 MB)'}<input id="drawing" type="file" accept=".pdf,.dxf,application/pdf" /></label>
+      <label class="field">{zh ? 'PDF / DXF 图纸或 PNG / JPEG / WebP 截图（最大 2 MB）' : 'PDF / DXF drawing or PNG / JPEG / WebP screenshot (up to 2 MB)'}<input id="drawing" type="file" accept=".pdf,.dxf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" /></label>
+      <div id="paste-zone" class="paste-zone" tabindex="0" role="button" aria-label={zh ? '粘贴或拖入工程图截图' : 'Paste or drop a drawing screenshot'}>{zh ? '点击这里后按 Ctrl+V 粘贴截图，也可以把图片拖到这里。' : 'Click here and press Ctrl+V to paste a screenshot, or drop an image here.'}</div>
+      <p class="muted" id="selected-file">{zh ? '尚未选择图纸或图片。' : 'No drawing or image selected.'}</p>
+      <img id="input-preview" class="input-preview" alt={zh ? '粘贴图纸预览' : 'Pasted drawing preview'} />
       <label class="field">{zh ? '联系邮箱（体验身份，尚未验证）' : 'Contact email (unverified demo identity)'}<input id="email" type="email" autocomplete="email" placeholder="name@example.com" /></label>
       <button id="validate" class="secondary" type="button">{zh ? '检查图纸标注' : 'Check drawing labels'}</button>
-      <p class="status" id="validation-status" role="status">{zh ? '请选择尺寸明确的矢量图纸。检查后会列出识别出的尺寸和特征。' : 'Choose a clearly dimensioned vector drawing. The extracted dimensions and features will appear here.'}</p>
+      <p class="status" id="validation-status" role="status">{zh ? '选择 PDF/DXF 图纸或粘贴截图。矢量图会显示识别出的特征；截图会显示待核实信息。' : 'Choose a PDF/DXF drawing or paste a screenshot. Vector drawings show recognized features; screenshots show what needs confirmation.'}</p>
+      <div class="review-card" id="review-card"><h3>{zh ? '图片需要补充工程信息' : 'Image needs engineering confirmation'}</h3><ul id="review-list"></ul><p class="muted">{zh ? '截图已接收；在尺寸和视图关系得到核实前，不会生成或收费。' : 'Screenshot received; no CAD or charge before dimensions and views are confirmed.'}</p></div>
       <div class="spec-card" id="spec-card"><h3>{zh ? '识别到的建模内容' : 'Recognized model features'}</h3><ul id="spec-list"></ul><p class="warning">{zh ? '已核对可识别的顶视图轮廓与特征；侧视图、尺寸线及其他未支持几何仍需工程复核。' : 'Recognized top-view geometry is cross-checked; side views, dimension lines and other geometry still need engineering review.'}</p></div>
       <label class="confirm"><input id="confirm" type="checkbox" disabled /> {zh ? '我已核对上面的尺寸、槽、盲腔与原图一致，理解下载结果仍需工程复核。' : 'I checked the dimensions and features against the source drawing and understand that engineering review is still needed.'}</label>
       <p class="price" id="price">—</p><button id="convert" type="button" disabled>{zh ? '生成 3D 模型' : 'Generate 3D model'}</button>
@@ -72,7 +77,7 @@ const home = zh ? '/' : '/en/';
   const api=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8765':'';
   const $=(id:string)=>document.getElementById(id) as HTMLElement;
   const say=(id:string,value:string)=>{$(id).textContent=value};
-  let payload:any=null, quote:any=null;
+  let payload:any=null, quote:any=null, selectedFile:File|null=null, previewUrl:string|null=null;
   const feature=(cn:string,en:string)=>zh?cn:en;
   const errorText=(error:any)=>zh?(error?.reason_zh||error?.error_zh||'服务暂时不可用，请稍后重试。'):(error?.reason||error?.error||error?.message||'Service unavailable');
   async function request(path:string,body?:any){
@@ -80,8 +85,12 @@ const home = zh ? '/' : '/en/';
     const data=await response.json();if(!response.ok)throw data;return data;
   }
   async function encoded(file:File){return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)})}
-  function reset(){payload=null;quote=null;$('spec-card').style.display='none';$('confirm').setAttribute('disabled','');($('confirm') as HTMLInputElement).checked=false;($('convert') as HTMLButtonElement).disabled=true;say('price','—')}
-  $('drawing').addEventListener('change',reset);$('email').addEventListener('input',reset);
+  function reset(){payload=null;quote=null;$('spec-card').style.display='none';$('review-card').style.display='none';$('confirm').setAttribute('disabled','');($('confirm') as HTMLInputElement).checked=false;($('convert') as HTMLButtonElement).disabled=true;say('price','—')}
+  function chooseFile(file:File){reset();selectedFile=file;say('selected-file',feature(`已选择：${file.name}（${Math.ceil(file.size/1024)} KB）`,`Selected: ${file.name} (${Math.ceil(file.size/1024)} KB)`));if(previewUrl)URL.revokeObjectURL(previewUrl);const image=file.type.startsWith('image/')||/\.(png|jpe?g|webp)$/i.test(file.name);say('validate',image?feature('检查图片','Inspect screenshot'):feature('检查图纸标注','Check drawing labels'));$('input-preview').style.display=image?'block':'none';if(image){previewUrl=URL.createObjectURL(file);($('input-preview') as HTMLImageElement).src=previewUrl}else previewUrl=null}
+  $('drawing').addEventListener('change',()=>{const file=($('drawing') as HTMLInputElement).files?.[0];if(file)chooseFile(file)});
+  $('email').addEventListener('input',reset);
+  document.addEventListener('paste',(event:ClipboardEvent)=>{const item=Array.from(event.clipboardData?.items??[]).find(item=>item.type.startsWith('image/'));if(!item)return;const blob=item.getAsFile();if(!blob)return;event.preventDefault();const suffix=blob.type==='image/jpeg'?'jpg':blob.type==='image/webp'?'webp':'png';chooseFile(new File([blob],`pasted-drawing.${suffix}`,{type:blob.type}));say('validation-status',feature('截图已粘贴。点击“检查图纸标注”查看是否具备自动建模条件。','Screenshot pasted. Check the drawing to see whether automatic modeling is possible.'))});
+  const pasteZone=$('paste-zone');pasteZone.addEventListener('dragover',(event:DragEvent)=>{event.preventDefault();pasteZone.classList.add('dragging')});pasteZone.addEventListener('dragleave',()=>pasteZone.classList.remove('dragging'));pasteZone.addEventListener('drop',(event:DragEvent)=>{event.preventDefault();pasteZone.classList.remove('dragging');const file=event.dataTransfer?.files?.[0];if(file)chooseFile(file)});
   function showSpec(spec:any){
     const familyName:Record<string,string>={plate:'矩形板',profile_plate:'多边形板',block:'块体',bracket:'L 型支架'};
     const z=['plate','profile_plate'].includes(spec.family)?spec.thickness:spec.height;
@@ -134,9 +143,15 @@ const home = zh ? '/' : '/en/';
   }
   if(!api){say('service-notice',feature('处理服务尚未部署；此页面仅展示流程，不能接收图纸或收费。','Processing service is not deployed; this page is a flow preview and cannot accept files or charge.'));($('validate') as HTMLButtonElement).disabled=true}
   $('validate').addEventListener('click',async()=>{
-    reset();const file=($('drawing') as HTMLInputElement).files?.[0];const emailInput=$('email') as HTMLInputElement;const email=emailInput.value.trim();
-    if(!file||!email||!emailInput.validity.valid){say('validation-status',feature('请先选择图纸并填写有效邮箱。','Choose a drawing and enter a valid email.'));return}
+    reset();const file=selectedFile;const emailInput=$('email') as HTMLInputElement;const email=emailInput.value.trim();
+    if(!file){say('validation-status',feature('请先选择或粘贴图纸。','Choose or paste a drawing first.'));return}
     if(file.size>2_000_000){say('validation-status',feature('文件超过 2 MB。','File exceeds 2 MB.'));return}
+    if(/^image\/(png|jpeg|webp)$/.test(file.type)||/\.(png|jpe?g|webp)$/i.test(file.name)){
+      say('validation-status',feature('正在检查粘贴的图片…','Inspecting pasted image…'));
+      try{const result=await request('/api/image/inspect',{filename:file.name,data_base64:await encoded(file)});say('validation-status',zh?result.reason_zh:result.reason);const items=zh?result.required_confirmation_zh:result.required_confirmation;$('review-list').replaceChildren(...items.map((value:string)=>{const li=document.createElement('li');li.textContent=value;return li}));$('review-card').style.display='block'}
+      catch(e:any){say('validation-status',feature('图片检查未完成：','Image inspection failed: ')+errorText(e))}return;
+    }
+    if(!email||!emailInput.validity.valid){say('validation-status',feature('请填写有效的联系邮箱。','Enter a valid contact email.'));return}
     say('validation-status',feature('正在读取图纸尺寸标注…','Reading drawing dimensions…'));
     try{const candidate={filename:file.name,data_base64:await encoded(file),email};const result=await request('/api/validate',candidate);quote=await request('/api/quote?email='+encodeURIComponent(email));payload=candidate;
       showSpec(result.spec);say('validation-status',feature('已识别以下建模特征。请逐项对照原图，确认后再生成。','The features below were recognized. Compare each with the source drawing before generating.'));
