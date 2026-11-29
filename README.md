@@ -1,6 +1,6 @@
 # Drawing to 3D CAD | 工程图转三维 CAD
 
-**A dimension-led 2D drawing to 3D CAD service sample.** This project shows how a clearly dimensioned mechanical drawing can be rebuilt as editable CAD solids, exported to STEP/STL, and reviewed against recorded dimensions.
+**A dimension-led 2D drawing to 3D CAD service sample.** This project shows how a clearly dimensioned mechanical drawing can be rebuilt as a CAD solid, exported to STEP/STL, and reviewed against recorded dimensions.
 
 **工程图转三维 CAD 服务样品：**展示如何根据尺寸明确的机械图纸重建 CAD 实体、导出 STEP/STL，并用尺寸记录进行复核。
 
@@ -16,6 +16,14 @@
 - [View the original structured drawing (PDF)](site-public/assets/source-drawing.pdf)
 - [Inspect the STEP assembly](site-public/assets/assembly.step)
 
+## Current prototype documentation
+
+- [中文使用说明](docs/USER_GUIDE_ZH.md) · [English user guide](docs/USER_GUIDE_EN.md)
+- [Local setup, API boundaries and verification](docs/LOCAL_DEVELOPMENT.md)
+- [Interactive drawing repair page: design and phased plan](docs/INTERACTIVE_REPAIR_PLAN.md) — proposal only; not yet implemented
+
+The repository builds a static website. Its local `/convert/` and `/en/convert/` pages can talk to a **separate, local-only** Python/CadQuery backend when it is running on the same computer. The public static site does not currently process CAD jobs or collect payments. Screenshots can be pasted into the local page for preview and review; screenshot-to-STEP is not implemented.
+
 ## Sample scope
 
 The LPB-01 demonstrator is a two-piece locating-pin bracket: one mounting bracket and one pin. Its drawing specifies the overall envelope, plate thicknesses, mounting-hole locations, bore, pin, and pin head. The project includes a CadQuery model, STEP and STL exports, front/side/isometric views, a 20-second video, and a check report.
@@ -29,7 +37,7 @@ The sample records nominal geometry checks. It does not claim manufacturing appr
 3. Build the CAD solids and compare key dimensions and exports with the confirmed drawing.
 4. Deliver the agreed STEP/STL files, views, and a concise check record.
 
-Blurry photographs and incomplete drawings are not treated as exact inputs. Human review is required when geometry, dimensions, or tolerances are unclear.
+Blurry photographs and incomplete drawings are not treated as exact inputs. Human review is required when geometry, dimensions, or tolerances are unclear. Current automated source comparison covers recognized top-view geometry only; dimension-line and other-view verification remain incomplete.
 
 ## Run the website locally
 
@@ -40,11 +48,11 @@ npm run dev
 
 Build the static site with `npm run build`. The bilingual site source is in `site-src/`; original demonstrator assets are in `site-public/assets/`.
 
-## Free beta
+## Trial and inquiries
 
-The initial beta is free: each participant may submit one simple part with clearly dimensioned PDF/DXF input. A person reviews dimensions and confirms the scope before modeling; this is not an automatic converter for arbitrary photos or incomplete drawings. Paid plans may be introduced after usage and demand are established, with notice before any charges.
+The **local prototype** simulates two free successful PDF/DXF conversions per unverified email, then displays a mock ¥49 checkout. It collects no real payment. These counters are not a public beta entitlement. The local backend stores PDF/DXF task files and results; its 24-hour download expiry is not an automatic deletion guarantee. Screenshot inspection does not create a CAD job.
 
-To request a beta slot, email **zexuanzjb@gmail.com** with the drawing format, part count, intended use, required outputs, known open dimensions/tolerances, and target deadline. Attach drawings in the email; the website does not receive or store them.
+For an actual service inquiry, email **zexuanzjb@gmail.com** with the drawing format, part count, intended use, required outputs, unresolved dimensions/tolerances, and deadline. The portfolio inquiry button opens a prefilled email draft; the client attaches drawings in their email app.
 
 ## Credits and license
 
