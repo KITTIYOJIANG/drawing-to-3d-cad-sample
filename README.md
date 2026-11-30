@@ -9,8 +9,9 @@
 ## See the work
 
 - [Open the bilingual service site](https://drawing-to-cad-studio.zexuanzjb.chatgpt.site/) *(currently private preview; access may be limited)*
-- [Watch the English 20-second conversion demo](site-public/assets/demo-en.mp4)
-- [Watch the Chinese 20-second conversion demo](site-public/assets/demo-zh.mp4)
+- [Watch the English 20-second user tutorial](site-public/assets/tutorial-en.mp4)
+- [观看中文版 20 秒操作教程](site-public/assets/tutorial-zh.mp4)
+- [How the tutorial was captured and regenerated](docs/tutorial-captures/README.md)
 - [Read the dimension comparison report](site-public/assets/comparison-report.pdf)
 - [Download the complete sample package](site-public/assets/sample-package.zip)
 - [View the original structured drawing (PDF)](site-public/assets/source-drawing.pdf)

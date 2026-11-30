@@ -91,6 +91,9 @@ h1 span{color:#21669e}
 
 .video-section{display:grid;grid-template-columns:.75fr 1.25fr;gap:44px;align-items:center}
 .video-copy h2{max-width:380px}.video-copy>p{margin-bottom:24px}
+.tutorial-steps{list-style:none;counter-reset:tutorial;margin:0 0 22px;padding:0;display:grid;gap:10px}
+.tutorial-steps li{counter-increment:tutorial;display:flex;align-items:center;gap:10px;color:#294b69;font-size:14px;font-weight:650}
+.tutorial-steps li::before{content:counter(tutorial,decimal-leading-zero);flex:none;display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e7f3fb;color:#186fa9;font-size:12px;font-weight:800}
 .text-link{color:#246fa4;font-weight:850;font-size:14px}
 .video-frame{padding:10px;background:#10253d;border-radius:18px;box-shadow:0 20px 45px rgba(16,37,61,.16)}
 .video-frame video{width:100%;display:block;aspect-ratio:16/9;border-radius:10px;background:#fff}
